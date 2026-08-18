@@ -94,6 +94,7 @@ This file is the visual companion to [[workflow-guide]]. The Grand Map is the si
 ## 1. Grand Map — From Raw Idea to Accepted Milestone
 
 ```mermaid
+%%{init: {"theme": "neutral"}}%%
 flowchart TB
     TITLE["KOMOREBI WORKFLOW<br/>FROM RAW IDEA TO ACCEPTED MILESTONE"]
     MANTRA["CATCH THE SPARK → BUILD THE SET → STORM THE IDEA → FORGE THE SPEC<br/>SPLIT THE PLAN → FIRE THE CODE → GUARD THE GATE → SEARCH THE HEART<br/>WRITE THE REPORT → CLOSE THE MILESTONE"]
@@ -282,38 +283,6 @@ flowchart TB
     HR_REFLECT -.-> HR2
     HR_REFLECT -.-> HR3
     HR_REFLECT -.-> HR4
-
-    classDef title fill:#14213d,color:#ffffff,stroke:#14213d,stroke-width:3px;
-    classDef stage fill:#e7f1ff,stroke:#3867a8,stroke-width:2px;
-    classDef skill fill:#eee5ff,stroke:#7048a8,stroke-width:2px;
-    classDef gate fill:#ffe4e1,stroke:#c44536,stroke-width:3px;
-    classDef worktree fill:#e4f7e8,stroke:#3c8c4a,stroke-width:2px;
-    classDef output fill:#dff6fa,stroke:#16879b,stroke-width:2px;
-    classDef reflection fill:#f3d9fa,stroke:#862e9c,stroke-width:2px;
-    classDef recovery fill:#fff0d2,stroke:#c27b16,stroke-width:2px;
-    classDef finish fill:#dff2df,stroke:#2e7d32,stroke-width:3px;
-    class TITLE,MANTRA title;
-    class SP0,SP1,SP2,SP3,BS0,BS1,BS2,BS3,ST0,ST1,ST2,SF0,SF1,PL0,PL1,PL2,FS0,FS1,FS2,RV0,RV1,RV2,MC0 stage;
-    class SP4,BS4,ST3,SF2,SF3,PL3,PL4,FS3,FS4,RV3,RP0,RP1,RP2,RP3,PW2,PW3,PW5 output;
-    class SP1,SP2,SP3,ST0,ST1,ST2,SF0,SF1,PL0,FS1,FS2,RV1,RV2 skill;
-    class G0,G1,G2,G3,G4,MODE,MC1,HR1 gate;
-    class WA,WB,WC,PW0,PW1,PW4 worktree;
-    class R0,R1,R2,R3,R4,R5,R6,R7,R8,HT0,HT1,HT2,HT3,HT4,HR_REFLECT reflection;
-    class HR0,HR2,HR3,HR4,HR5 recovery;
-    class RAW,DONE,MC3 finish;
-    style S00 fill:#edf5ff,stroke:#3867a8,stroke-width:2px;
-    style S01 fill:#edf5ff,stroke:#3867a8,stroke-width:2px;
-    style S02 fill:#f2ebff,stroke:#7048a8,stroke-width:2px;
-    style S03 fill:#f2ebff,stroke:#7048a8,stroke-width:2px;
-    style S04 fill:#fff0d2,stroke:#c27b16,stroke-width:2px;
-    style S05A fill:#e7f1ff,stroke:#3867a8,stroke-width:2px;
-    style S05B fill:#e4f7e8,stroke:#3c8c4a,stroke-width:3px;
-    style S06 fill:#fff0d2,stroke:#c27b16,stroke-width:2px;
-    style S07 fill:#f3d9fa,stroke:#862e9c,stroke-width:2px;
-    style S08 fill:#dff6fa,stroke:#16879b,stroke-width:2px;
-    style S09 fill:#dff2df,stroke:#2e7d32,stroke-width:2px;
-    style RECOVERY fill:#fff0d2,stroke:#c27b16,stroke-width:2px;
-    style WT fill:#e4f7e8,stroke:#3c8c4a,stroke-width:2px;
 ```
 
 ### How to read the Grand Map
@@ -332,6 +301,7 @@ flowchart TB
 ## 2. Recovery Route — `harness-rebooting`
 
 ```mermaid
+%%{init: {"theme": "neutral"}}%%
 flowchart LR
     FAIL["third failed repair · stale context<br/>contradictory direction · repeated tool failure"]
     REBOOT["harness-rebooting<br/>fresh compact context"]
@@ -351,17 +321,12 @@ flowchart LR
     REFLECT -.-> DIRECTION
     REFLECT -.-> TASK
 
-    classDef danger fill:#ffe4e1,stroke:#c44536,stroke-width:2px;
-    classDef recovery fill:#fff0d2,stroke:#c27b16,stroke-width:2px;
-    classDef reflection fill:#f3d9fa,stroke:#862e9c,stroke-width:2px;
-    class FAIL,REBOOT,ROOT danger;
-    class INTENT,DIRECTION,TASK,TOOL recovery;
-    class REFLECT reflection;
 ```
 
 ## 3. Stage-to-Skill Map
 
 ```mermaid
+%%{init: {"theme": "neutral"}}%%
 flowchart TB
     H["Harness-Agent<br/>active from spark-catching"]
     C["Coding-Agent<br/>one writer per workspace"]
@@ -379,14 +344,6 @@ flowchart TB
     R --> K["gate-reviewing<br/>code-review-and-quality + optional lenses"]
     I --> L["parallel integration<br/>accepted branches + cross-task verification"]
 
-    classDef harness fill:#eaf2ff,stroke:#5a78a5;
-    classDef coding fill:#e8f5e9,stroke:#4f8a58;
-    classDef review fill:#fff4d6,stroke:#af842d;
-    classDef reflect fill:#f3d9fa,stroke:#862e9c;
-    class H,A,B,D,E,F,M harness;
-    class C,J,I,L coding;
-    class R,K review;
-    class G reflect;
 ```
 
 `using-agent-skills` is a routing aid when the correct specialist is unclear, not a mandatory Skill in every stage. `source-driven-development` is available for later authoritative technical decisions, not for the idea-stage GitHub landscape.
@@ -394,6 +351,7 @@ flowchart TB
 ## 4. Active Project Documents
 
 ```mermaid
+%%{init: {"theme": "neutral"}}%%
 flowchart TB
     ROOT["project root"]
     ROOT --> CLAUDE["CLAUDE.md<br/>constitution + rule index"]
@@ -410,19 +368,12 @@ flowchart TB
     DOCS --> REPORTS["reports/<br/>review + delivery + reflection"]
     DOCS --> ARCHIVE["archive/<br/>inactive documents"]
 
-    classDef root fill:#eef5ff,stroke:#5a78a5,stroke-width:2px;
-    classDef rules fill:#fff0d2,stroke:#af842d;
-    classDef skill fill:#eee5ff,stroke:#7048a8;
-    classDef docs fill:#dff6fa,stroke:#16879b;
-    class ROOT,CLAUDE,AGENTS root;
-    class RULES,LEARN,PROMPTS,SHARED rules;
-    class SKILLS,skill skill;
-    class DOCS,SPEC,PLANS,REPORTS,ARCHIVE docs;
 ```
 
 ## 5. Worktree Isolation and Integration
 
 ```mermaid
+%%{init: {"theme": "neutral"}}%%
 flowchart LR
     BASE["clean base commit<br/>setup + baseline verification"]
     ADMIT{"independent and approved?"}
