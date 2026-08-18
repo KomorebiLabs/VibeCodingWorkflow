@@ -1,225 +1,109 @@
 ---
 name: interview-me
-description: Extracts what the user actually wants instead of what they think they should want. Achieves this through one-question-at-a-time interview until ~95% confidence about the underlying intent. Use when an ask is underspecified ("build me X" without "for whom" or "why now"), when the user explicitly invokes ("interview me", "grill me", "are we sure?", "stress-test my thinking"), or when you catch yourself silently filling in ambiguous requirements before any plan, spec, or code exists.
+description: Use when a request is ambiguous about its intended outcome, users, constraints, success criteria, or priorities, or when the user explicitly asks to be interviewed or stress-tested.
 ---
 
 # Interview Me
 
-## Overview
-
-What people ask for and what they actually want are different things. They ask for "a dashboard" because that's what one asks for, not because a dashboard solves their problem. They say "make it faster" without a number to hit.
-
-The cheapest moment to find this gap is before any plan, spec, or code exists. Once you've started building, switching costs are real, and the user will rationalize the wrong thing into a "good enough" thing. The misfit gets locked in.
-
-This skill closes the gap before it costs anything. The other Define-phase skills assume you already know roughly what you want: `idea-refine` generates variations from an idea, `spec-driven-development` writes the requirements down, `doubt-driven-development` stress-tests a plan after you've drafted one. Interview-me is the part before all of those, where you ask one question at a time, with your best guess attached, until you can predict what the user is going to say before they say it.
+Extract the user's actual intent before the request becomes a spec, plan, or implementation. Produce a confirmed statement of intent for downstream skills.
 
 ## When to Use
 
-Apply this skill when:
+Use when one or more of these is unclear:
 
-- The ask is missing at least one of: **who** the user is, **why** they want it, what **success** looks like, what the binding **constraint** is
-- The request is conventional rather than specific ("build me X", "make it faster") and you can't unpack the convention without guessing
-- You're tempted to start with assumptions you haven't surfaced
-- The user hasn't said which value they're optimizing for when two reasonable ones are in tension (simplicity vs. flexibility, cost vs. speed)
-- The user explicitly invokes: "interview me", "grill me", "before we start, are we sure?", "stress-test my thinking"
+- Who benefits and why the work is needed now
+- What outcome or success looks like
+- Which constraint or trade-off is binding
+- What is explicitly out of scope
+- Which of several reasonable priorities the user prefers
 
-**When NOT to use:**
+Do not use for unambiguous small edits, mechanical operations, pure information requests, or when the user explicitly prioritizes speed over clarification.
 
-- The ask is unambiguous and self-contained ("rename this variable", "fix this typo")
-- The user has explicitly asked for speed over verification
-- Pure information requests ("how does X work?", "what does this code do?")
-- Mechanical operations (renames, formats, file moves)
-- You already have ≥95% confidence; re-read the stop condition below before assuming you don't
+## Process
 
-## Loading Constraints
+### 1. State the current hypothesis
 
-This skill needs a live, responsive user. **Do not invoke in non-interactive contexts** like CI pipelines, scheduled runs, `/loop`, or autonomous-loop. If you're in one of those and the ask is underspecified, flag that as a blocker for the user instead of guessing.
+Write one sentence describing your best interpretation and a confidence estimate. If confidence is below 70%, name the missing information.
 
-## The Process
-
-### Step 1: Hypothesize, with a confidence number
-
-Before asking anything, write down your current best read of what the user wants in **one sentence**, plus an honest confidence number (0–100%):
-
-```
-HYPOTHESIS: You want a way to answer "how are we doing?" in standup, and "dashboard" was the convention that came to mind.
-CONFIDENCE: ~30% — missing: who it's for, what "metrics" means in context, and what success looks like
+```text
+HYPOTHESIS: <current interpretation>
+CONFIDENCE: <0-100>% — <what remains unclear, when below 70%>
 ```
 
-The number forces honesty. If you wrote down a high number but can't actually predict the user's reactions to the next three questions you'd ask, the number is wrong. Start at the confidence level you can defend.
+### 2. Ask a focused batch of questions
 
-When confidence is below ~70%, append a brief reason on the same line — what's still unresolved or missing. This tells the user exactly what the interview needs to surface, and prevents the number from being a vague signal.
+Ask **3–5 tightly related questions per round**, not one question at a time. Each question must include a short working guess so the user can correct it quickly.
 
-### Step 2: Ask one question at a time, each with a guess attached
+```text
+Q1: <focused question>
+GUESS: <current hypothesis>
 
-Format:
-
-```
-Q: <one focused question>
-GUESS: <your hypothesis for the answer, with the reasoning that produced it>
-```
-
-Wait for the user to react before asking the next question.
-
-**Why one at a time, not a batch:**
-
-- The user can't react to your hypotheses if you bury them in a list
-- Batches encourage skim-reading and surface answers
-- The third question often depends on the answer to the first; asking them all at once locks in the wrong framing
-- The user's energy for thinking carefully is finite; spend it one question at a time
-
-**Why attach a guess:**
-
-- The user reacts faster to a wrong guess than they generate an answer from scratch
-- It commits you to a hypothesis you can be visibly wrong about, which keeps you honest
-- It surfaces *your* assumptions, which is what the interview is meant to expose
-
-The risk here is a polite user agreeing with your guess to be agreeable. Mitigate by being visibly willing to be wrong, and occasionally guess in a direction you expect the user to push back on.
-
-### Step 3: Listen for "want vs. should want"
-
-The most dangerous answers are the ones where the user says what a thoughtful answer *sounds like* rather than what they actually want. Watch for:
-
-- Answers that pattern-match best-practice talk ("I want it to be scalable", "clean architecture") without specifics
-- Answers that defer to convention ("the way most apps do it", "the standard approach")
-- Phrases like "I should probably…", "I think I'm supposed to…", "good engineering practice says…"
-- Buzzwords as goals — when "modern", "scalable", "robust" are the answer instead of a specific outcome
-
-When you hear these, the question to ask is:
-
-> *"If you didn't have to justify this to anyone, what would you actually want?"*
-
-That single question often does more work than the previous five.
-
-### Step 4: Restate intent in the user's own words
-
-When your confidence is high, write back what you now think the user wants. Keep it tight (5–8 lines), use their language where possible, and structure it so the user can confirm or correct line by line:
-
-```
-Here's what I now think you want:
-
-- Outcome:      <one line>
-- User:         <one line — who benefits>
-- Why now:      <one line — what changed>
-- Success:      <one line — how we know it worked>
-- Constraint:   <one line — the binding limit>
-- Out of scope: <one line — what we're explicitly not doing>
-
-Yes / no / refine?
+Q2: <focused question>
+GUESS: <current hypothesis>
 ```
 
-Including "Out of scope" is non-negotiable. Half of misalignment is silent disagreement about what is *not* being built.
+Keep one round focused on the same uncertainty. Do not ask questions whose answers are already established. Use a smaller batch when only one or two uncertainties remain, or when a question depends directly on another answer.
 
-### Step 5: Confirm — explicit yes, not "whatever you think"
+### 3. Separate actual wants from expected answers
 
-The gate is an explicit "yes." The following are **not** yes:
+Watch for best-practice language without a concrete outcome: “scalable,” “modern,” “clean,” “robust,” or “the standard approach.” Ask what the user would choose if they did not need to justify the decision. Treat “should want” as an assumption to test, not as the requirement.
 
-- "Whatever you think is best." → The user is delegating, which means they don't have 95% confidence either. Re-ask with two concrete options framed as a choice.
-- "Sounds good." → Ambiguous. Ask: "Anything you'd refine?" Silence isn't confirmation.
-- "Sure, let's go." → Often a polite exit, not an endorsement. Same follow-up.
-- Silence followed by "okay let's start." → The user has given up on the interview, not converged. Stop and ask whether you've missed something.
+### 4. Restate the intent
 
-If they correct you, fold the correction in and restate. Loop until you get an explicit yes.
+When the model is stable, write a compact restatement using the user's language:
 
-### The 95% Confidence Stop
+```text
+Here is what I now think you want:
+- Outcome: <what should exist or change>
+- User: <who benefits>
+- Why now: <reason or trigger>
+- Success: <observable result>
+- Constraint: <binding limit or priority>
+- Out of scope: <what is explicitly not being built>
+```
 
-You're done when you can answer yes to this:
+Ask for an explicit confirmation or correction. Do not treat “whatever you think,” “sounds good,” or silence as confirmation.
 
-> *Can I predict the user's reaction to the next three questions I would ask?*
+### 5. Stop or continue
 
-If yes, you have shared understanding. Stop interviewing and produce the restate. If no, you're not done; ask the next question.
-
-This is a checkable test, not a vibe. It also has a floor: if you've gone several rounds and still can't predict, that's information about the ask, not a reason to keep grinding. Stop and tell the user: "I've asked X questions and I still can't predict your reactions. Something foundational is missing. Want to step back?"
+Stop when the user explicitly confirms the restatement and you can reasonably predict their reaction to the next few relevant questions. If the user corrects it, incorporate the correction and restate again. If several rounds produce no increase in confidence, identify the missing foundational decision instead of continuing indefinitely.
 
 ## Output
 
-The output of this skill is a **confirmed statement of intent**: the restate from Step 4, with an explicit yes from Step 5. That's the deliverable. Specs, plans, and task lists are downstream; they consume the intent this skill produces.
+The deliverable is the confirmed statement of intent with explicit user approval. Do not produce a spec, plan, task list, or code from this skill; hand the confirmed intent to the appropriate downstream skill.
 
-If the user wants the intent to persist (a multi-session project, a handoff to another collaborator), offer to save it to `docs/intent/[topic].md`. Only save if they confirm.
-
-## Example
-
-A short before-and-after.
-
-**Without `interview-me`:**
-
-```
-User:  build me a dashboard for our metrics
-Agent: <starts proposing chart libraries and layouts>
-```
-
-The agent has assumed: who it's for, what metrics, what "for our team" means, what success looks like. None of these are stated. Every assumption is a place the user can later say "that's not what I meant."
-
-**With `interview-me`:**
-
-```
-User: build me a dashboard for our metrics
-
-Agent:
-HYPOTHESIS: You want a way to answer "how are we doing?" in standup, and "dashboard" came to mind because that's the conventional answer.
-CONFIDENCE: ~30% — missing: who it's for, what "metrics" are, and what success looks like
-
-Q:     When you say "how are we doing?", who's asking — you alone, the engineering team in standup, or up the chain (e.g., your manager, an exec, a board)?
-GUESS: engineering team in standup, because "we" usually scopes that way and standups are where this question gets asked. If it's for execs the metrics and the framing change a lot.
-
-User: It's actually for me. I keep losing track of which experiments are running and what their early signal looks like.
-
-Agent:
-Updated read: not a team dashboard at all. It's a personal experiment tracker. Confidence: ~60% — still missing: what "early signal" means and what done looks like.
-
-Q:     Is the gap that you don't know which experiments exist, or that you can't see their results in one place?
-GUESS: the second one. You have a list of experiments somewhere, but their results live in five different tools, and reconciling them by hand is what you're tired of.
-
-User: First one actually. I literally don't have a list. They're spread across different docs.
-
-Agent: <continues>
-```
-
-Two questions in, the agent has discovered the actual ask isn't "a dashboard." It's "a list." Different artifact, different scope, different work. The dashboard would have been wrong.
+If the user wants the intent preserved across sessions, offer to save it to `docs/intent/<topic>.md`; save only after confirmation.
 
 ## Interaction with Other Skills
 
-- **`idea-refine`**: downstream. If the confirmed intent is "I want X but I don't know how to scope it," hand off to `idea-refine` to generate variations against the now-explicit intent.
-- **`spec-driven-development`**: downstream. If the confirmed intent is concrete ("I want X for Y users with Z success criteria"), hand off to `spec-driven-development` to write it down.
-- **`planning-and-task-breakdown`**: two hops downstream of this skill (after the spec).
-- **`doubt-driven-development`**: opposite end of the timeline. Interview-me is pre-decision intent extraction; doubt-driven is post-decision artifact review. Both catch divergence, but at different moments.
-- **`source-driven-development`**: orthogonal. Interview-me clarifies what the user wants; SDD verifies framework facts. They don't compete.
+- **`idea-refine`**: downstream when the confirmed intent needs alternatives, scope shaping, or convergence.
+- **`spec-driven-development`**: downstream when the confirmed intent is concrete enough to formalize.
+- **`planning-and-task-breakdown`**: follows the spec, not the original ambiguous request.
+- **`doubt-driven-development`**: reviews a decision or artifact later; it does not replace intent extraction.
+- **`source-driven-development`**: orthogonal; use it when framework or library facts need authoritative verification.
 
 ## Common Rationalizations
 
 | Rationalization | Reality |
 |---|---|
-| "The ask is clear enough" | If you can't write the user's desired outcome in one sentence right now, the ask isn't clear. Run Step 1 before deciding. |
-| "Asking too many questions wastes their time" | Time wasted by 4–6 targeted questions is small. Time wasted by building the wrong thing is enormous, and the user is the one bearing that cost. |
-| "I'll figure it out as I build" | Switching costs after code exists are 10x what they are now. Discovery during implementation is rework. |
-| "They said 'whatever you think,' so I should just decide" | "Whatever you think" is delegation, not decision. Re-ask with two concrete options as a choice. |
-| "I should give them several options to pick from" | Options work when the user knows what they want and is choosing between trade-offs. They don't know what they want yet. Listing options widens the search; asking narrows it. |
-| "If I attach my guess, I'm leading them" | Leading is the point. Reacting is faster than generating from scratch. The risk is sycophancy, not leading; mitigate by being visibly willing to be wrong. |
-| "We've talked enough, I get it" | Test it: can you predict their reaction to the next three questions? If not, you don't get it yet. |
-| "The user said yes, we're done" | If the yes followed a vague restate or an open-ended "sounds good," the yes is hollow. Restate concretely and re-confirm. |
+| “The ask is clear enough.” | If the outcome, constraint, or non-goal cannot be stated, an assumption remains. |
+| “Whatever you think is best.” | This delegates a decision; offer two concrete trade-offs and ask the user to choose. |
+| “I’ll figure it out while building.” | Moving unresolved intent into implementation creates avoidable rework. |
+| “Sounds good, let’s start.” | Confirm the concrete restatement; polite agreement is not explicit approval. |
 
 ## Red Flags
 
-- Three or more questions in a single message: that's batching, not interviewing
-- A question without your hypothesis attached: that's surveying, not committing
-- Accepting "whatever you think is best" as a terminal answer
-- Producing a spec, plan, or task list before the user has explicitly confirmed your restate
-- Questions framed as "what would be best practice?" instead of "what do you actually want?"
-- The user gives a sophistication-signaling answer ("scalable", "clean", "modern") and you accept it without probing whether it's what they actually want
-- Three or more rounds without your confidence visibly rising: you're asking the wrong questions, step back and reframe
-- A confidence number below ~70% with no reason attached: the user can't help close the gap if they don't know what's missing
-- Saving the intent doc before the user has confirmed (the doc itself implies a yes the user didn't give)
-- Skipping the "Out of scope" line in the restate (silent disagreement about non-goals is half of misalignment)
+- Asking more than five questions in one round or asking unrelated questions together
+- Asking questions without a working hypothesis
+- Starting a spec, plan, or implementation before intent is explicitly confirmed
+- Treating a vague delegation as a final product decision
+- Repeating rounds without increasing confidence or surfacing a new decision
 
-## Verification
+## Minimum Exit Check
 
-After applying interview-me:
+Before handing off, confirm that:
 
-- [ ] An explicit hypothesis with a confidence number was stated in the first turn
-- [ ] Every confidence number below ~70% was accompanied by a one-line reason (what's still unresolved or missing)
-- [ ] Questions were asked one at a time, each with the agent's guess attached
-- [ ] At least one "what would you actually want if you didn't have to justify it?" probe ran when the user gave a sophistication-signaling or convention-signaling answer
-- [ ] A concrete restate (Outcome / User / Why now / Success / Constraint / Out of scope) was written back to the user
-- [ ] The user confirmed the restate with an explicit yes (not "whatever you think," not "sounds good," not silence)
-- [ ] At the stop point, the agent could predict reactions to the next three questions it would ask
-- [ ] Any handoff to a downstream skill (`idea-refine`, `spec-driven-development`) was framed in terms of the confirmed intent, not the original underspecified ask
+- A hypothesis and confidence estimate were stated
+- Questions were grouped into focused batches of no more than five
+- The restatement includes Outcome, User, Why now, Success, Constraint, and Out of scope
+- The user explicitly confirmed or corrected the restatement

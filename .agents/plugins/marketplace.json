@@ -1,12 +1,12 @@
 {
-  "name": "agent-skills",
+  "name": "komorebi-workflow",
   "interface": {
-    "displayName": "Agent Skills"
+    "displayName": "Komorebi Workflow"
   },
   "plugins": [
     {
-      "name": "agent-skills",
-      "description": "Production-grade engineering skills covering every phase of software development: spec, plan, build, verify, review, and ship.",
+      "name": "komorebi-workflow",
+      "description": "Compact idea-to-delivery multi-Agent workflow with 24 specialist skills, stage prompts, and review personas.",
       "source": {
         "source": "local",
         "path": "./"

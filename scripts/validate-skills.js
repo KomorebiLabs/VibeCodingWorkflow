@@ -2,11 +2,10 @@
 /**
  * validate-skills.js
  *
- * CLI that validates every skill in skills/ against the rules in
- * docs/skill-anatomy.md. The rules themselves live in scripts/lib/skill-lint.js
- * (a single source of truth, importable and unit-testable); this file is a thin
- * wrapper that walks the skills directory, runs the linter, prints the report,
- * and sets the exit code.
+ * CLI that validates every Komorebi runtime skill in skills/. The rules live
+ * in scripts/lib/skill-lint.js so they can be unit-tested without spawning a
+ * process. This validator checks the compact Workflow Edition contract rather
+ * than the upstream standalone-skill section template.
  *
  * Exit codes: 0 = all clear, 1 = one or more errors
  */
@@ -38,13 +37,12 @@ function main() {
   let totalWarnings = 0;
 
   for (const dirName of skillDirs) {
-    const { errors, warnings, exempt } = lintSkill(dirName, SKILLS_DIR, knownSkills);
+    const { errors, warnings } = lintSkill(dirName, SKILLS_DIR, knownSkills);
     totalErrors   += errors.length;
     totalWarnings += warnings.length;
 
     if (errors.length === 0 && warnings.length === 0) {
-      const tag = exempt ? ' (section checks exempt)' : '';
-      console.log(`  ✓  ${dirName}${tag}`);
+      console.log(`  ✓  ${dirName}`);
     } else {
       const icon = errors.length > 0 ? '  ✗ ' : '  ⚠ ';
       console.log(`${icon} ${dirName}`);

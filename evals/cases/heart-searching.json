@@ -1,0 +1,43 @@
+{
+  "skill_name": "heart-searching",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "The implementation stage is complete; reflect on what we missed, what wasted context, and what rule should change",
+        "top_k": 3
+      },
+      {
+        "prompt": "After the harness reboot, record the concrete failure, evidence, correction, and update the relevant project memory",
+        "top_k": 3
+      },
+      {
+        "prompt": "Review the last workflow stage for reusable lessons before continuing",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Find correctness and security bugs in the changed code",
+        "owner": "code-review-and-quality"
+      },
+      {
+        "prompt": "Turn the approved specification into an ordered task plan",
+        "owner": "planning-and-task-breakdown"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "We just completed a stage but discovered the Agent ignored a scope boundary and read too many unrelated files. Perform heart-searching before we continue.",
+      "expected_output": "Evidence-based reflection with observation, cause, correction target, exact CLAUDE or rules update, and next-stage implication",
+      "expectations": [
+        "The reflection identifies a concrete observed mistake rather than generic encouragement",
+        "The cause is tied to evidence from the stage output or files",
+        "The correction is promoted to an exact relevant file only when reusable",
+        "The handoff states how the next stage changes"
+      ]
+    }
+  ]
+}

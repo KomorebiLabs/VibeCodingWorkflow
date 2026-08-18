@@ -1,92 +1,38 @@
-# AGENTS.md
+# Komorebi Cross-Agent Instructions
 
-This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, Antigravity, etc.) when working with code in this repository.
+Read and follow `CLAUDE.md` first. This file adapts the same workflow for hosts that discover `AGENTS.md`; it does not duplicate the detailed rules.
 
-> **Scope:** This file configures agents working on the [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) repository itself. It is not meant to be copied into other projects or into a global agent configuration; the reusable assets are the skills in `skills/`, not this file.
+## Roles
 
-## Repository Overview
+- **Harness-Agent:** active from the first sentence; owns idea discussion, stage routing, documents, task scope, verification level, acceptance, and recovery.
+- **Coding-Agent:** implements one approved task and is the only writing Agent active at that time.
+- **Review-Agent:** receives the task contract and implementation evidence in a fresh context, then returns a gate decision.
 
-A collection of skills for Claude.ai and Claude Code for senior software engineers. Skills are packaged instructions and scripts that extend Claude and your coding agents capabilities.
+Skills are prompt modules inserted into these roles. Use the stage map in `CLAUDE.md` and the complete map in `docs/guide.md`. Load the smallest set that changes how the current work should be done.
 
-## OpenCode Integration
+## Required Operating Rules
 
-OpenCode uses a **skill-driven execution model** powered by the `skill` tool and this repository's `/skills` directory.
+- New product work begins at `spark-catching`: the Harness-Agent discusses the idea immediately, then use `idea-refine`, the personal `grilling` skill, and repository `github-research`. Do not code during this stage.
+- Before relevant work, load only the matching file from `rules/`; do not ingest the entire repository.
+- `plan-splitting` fixes the verification boundary. Small, visual, documentation, configuration, and static-content tasks do not automatically require tests.
+- Default to one Coding-Agent. When `/parallel-build` is explicitly approved, use `rules/worktrees.md`: one writing Coding-Agent per isolated worktree, a read-only coordinator checkout, and one Integration-Agent that combines accepted branches sequentially.
+- Every Coding-Agent returns the handoff shape in `prompts/handoff.md`.
+- After every completed stage and after `harness-rebooting`, enter `heart-searching`: record concrete failure, omission, or reusable correction in the relevant report, `CLAUDE.md`, or `rules/learnings/` before continuing.
+- Review/fix is limited to three rounds. After that, route to `harness-rebooting` and then `heart-searching`.
+- `milestone-closing` requires both user acceptance and Harness-Agent acceptance before the milestone can close.
+- `references/` remains user-requested and opt-in.
+- Do not use or reintroduce Superpowers skills, paths, prompts, or workflow dependencies.
 
-### Core Rules
+## Documents
 
-- If a task matches a skill, you MUST invoke it
-- Skills are located in `skills/<skill-name>/SKILL.md`
-- Never implement directly if a skill applies
-- Always follow the skill instructions exactly (do not partially apply them)
+- `docs/guide.md` is the active workflow guide.
+- `docs/specs/` holds project-level direction and quantified direction plans.
+- `docs/plans/` holds qualified task plans and project-specific Agent opening prompts.
+- `docs/reports/` combines review evidence, delivery summary, and task reflection.
+- `docs/archive/` holds inactive documents and must not be loaded by default.
+- `rules/worktrees.md` applies only to an approved isolated-concurrency batch; ordinary work remains serial.
+- Reusable lessons are distilled from reports into `rules/learnings/`; raw task narratives stay in reports.
 
-### Intent → Skill Mapping
+## Repository Maintenance
 
-The agent should automatically map user intent to skills:
-
-- Feature / new functionality → `spec-driven-development`, then `incremental-implementation`, `test-driven-development`
-- Planning / breakdown → `planning-and-task-breakdown`
-- Bug / failure / unexpected behavior → `debugging-and-error-recovery`
-- Code review → `code-review-and-quality`
-- Refactoring / simplification → `code-simplification`
-- API or interface design → `api-and-interface-design`
-- UI work → `frontend-ui-engineering`
-
-### Lifecycle Mapping (Implicit Commands)
-
-OpenCode does not support slash commands like `/spec` or `/plan`.
-
-Instead, the agent must internally follow this lifecycle:
-
-- DEFINE → `spec-driven-development`
-- PLAN → `planning-and-task-breakdown`
-- BUILD → `incremental-implementation` + `test-driven-development`
-- VERIFY → `debugging-and-error-recovery`
-- REVIEW → `code-review-and-quality`
-- SHIP → `shipping-and-launch`
-
-### Execution Model
-
-For every request:
-
-1. Determine if any skill applies (even 1% chance)
-2. Invoke the appropriate skill using the `skill` tool
-3. Follow the skill workflow strictly
-4. Only proceed to implementation after required steps (spec, plan, etc.) are complete
-
-### Anti-Rationalization
-
-The following thoughts are incorrect and must be ignored:
-
-- "This is too small for a skill"
-- "I can just quickly implement this"
-- "I’ll gather context first"
-
-Correct behavior:
-
-- Always check for and use skills first
-
-This ensures OpenCode behaves similarly to Claude Code with full workflow enforcement.
-
-## Orchestration: Personas, Skills, and Commands
-
-This repo has three composable layers. They have different jobs and should not be confused:
-
-- **Skills** (`skills/<name>/SKILL.md`) — workflows with steps and exit criteria. The *how*. Mandatory hops when an intent matches.
-- **Personas** (`agents/<role>.md`) — roles with a perspective and an output format. The *who*.
-- **Slash commands** (`.claude/commands/*.md`) — user-facing entry points. The *when*. The orchestration layer.
-
-Composition rule: **the user (or a slash command) is the orchestrator. Personas do not invoke other personas.** A persona may invoke skills.
-
-The only multi-persona orchestration pattern this repo endorses is **parallel fan-out with a merge step** — used by `/ship` to run `code-reviewer`, `security-auditor`, and `test-engineer` concurrently and synthesize their reports. Do not build a "router" persona that decides which other persona to call; that's the job of slash commands and intent mapping.
-
-See [docs/agents.md](docs/agents.md) for the decision matrix and [references/orchestration-patterns.md](references/orchestration-patterns.md) for the full pattern catalog.
-
-**Claude Code interop:** the personas in `agents/` work as Claude Code subagents (auto-discovered from this plugin's `agents/` directory) and as Agent Teams teammates (referenced by name when spawning). Two platform constraints align with our rules: subagents cannot spawn other subagents, and teams cannot nest. Plugin agents silently ignore the `hooks`, `mcpServers`, and `permissionMode` frontmatter fields.
-
-## Creating a New Skill
-
-> **Before you start:** run the pre-flight checks in [CONTRIBUTING.md](CONTRIBUTING.md#before-proposing-a-new-skill), search the catalog, check open PRs (`gh pr list --state open`), confirm the idea fits [docs/skill-anatomy.md](docs/skill-anatomy.md), and justify the gap in your PR description. Most new-skill ideas overlap an existing skill or an open PR; prefer extending an existing skill over adding a near-duplicate. CONTRIBUTING.md is the single source of truth for this workflow.
-
-Skills in this repo are markdown-first: each lives at `skills/<kebab-case-name>/SKILL.md` with YAML frontmatter (`name`, `description`) and follows the section anatomy (Overview, When to Use, Process, Common Rationalizations, Red Flags, Verification). Add a `scripts/` directory only when the skill ships runnable helpers; most skills are markdown only, and there are no per-skill zip packages.
-
-For the full format, naming conventions, frontmatter rules, supporting-file thresholds, and writing principles, see [docs/skill-anatomy.md](docs/skill-anatomy.md), the single source of truth for skill structure. Do not restate that guidance here, link to it.
+The 25 runtime skills live under `skills/`; personas live under `agents/`. `scripts/`, `evals/`, hooks, manifests, and cross-host commands are maintenance surfaces, not automatic runtime context. Run the relevant validator after changing those surfaces.

@@ -1,5 +1,5 @@
 {
-  "name": "agent-skills",
+  "name": "komorebi-workflow",
   "version": "1.0.0",
-  "description": "Production-grade engineering skills for AI coding agents."
+  "description": "Compact idea-to-delivery multi-Agent workflow skills, prompts, and review personas."
 }

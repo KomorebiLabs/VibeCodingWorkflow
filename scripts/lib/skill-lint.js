@@ -11,13 +11,14 @@
  *   - SKILL.md exists in every skill directory
  *   - YAML frontmatter present with 'name' and 'description' fields
  *   - frontmatter 'name' matches the directory name
- *   - directory name is lowercase-hyphen-separated (skill-anatomy.md: Naming Conventions)
- *   - description does not exceed 1024 characters
- *   - description includes a 'when to use' trigger (skill-anatomy.md: Required)
- *   - required sections are present
+ *   - directory name is lowercase-hyphen-separated
+ *   - description does not exceed 1024 characters and has a use trigger
+ *   - markdown fences are balanced
+ *   - workflow handoff or minimum exit check is present
  *
  * Checks (warnings, do not block CI):
  *   - cross-skill references point to known skills
+ *   - shared references are mentioned without an explicit user-read boundary
  */
 
 const fs   = require('fs');
@@ -39,25 +40,11 @@ const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DESCRIPTION_TRIGGER        = /\buse (this )?when\b|\buse (before|after|during)\b/i;
 const DESCRIPTION_TRIGGER_NEGATE = /\b(do not|don't|never) use (this )?(when|before|after|during)\b/i;
 
-// Sections every standard SKILL.md must contain.
-// Each entry is an array of acceptable heading strings — the first
-// match wins, so you can list canonical + legacy aliases.
-const REQUIRED_SECTIONS = [
-  ['## Overview'],
-  ['## When to Use'],
-  ['## Common Rationalizations'],
-  ['## Red Flags'],
-  ['## Verification'],
-];
-
-// Skills that are intentionally exempt from section checks.
-// Exemptions live HERE, not in skill frontmatter, so contributors
-// cannot bypass the validator by editing their own skill file.
-// Every entry must have a documented reason.
-const SECTION_EXEMPT_SKILLS = {
-  'using-agent-skills': 'Meta-skill — orchestrates other skills; When-to-Use and Verification are not applicable to a routing document.',
-  'idea-refine':        'Legacy structure predating skill-anatomy.md — uses How-It-Works/Usage/Anti-patterns instead of standard headings. Tracked for conformance in https://github.com/addyosmani/agent-skills/issues',
-};
+// Komorebi skills are intentionally compact. The global workflow owns
+// Checkpoints, verification scope, reports, handoffs, and loop limits, so the
+// linter must not require the old standalone-skill sections.
+const WORKFLOW_HANDOFF = /^## Workflow Handoff\s*$/m;
+const MINIMUM_EXIT_CHECK = /^## Minimum Exit Check\s*$/m;
 
 // Regex patterns that indicate an explicit cross-skill reference.
 // Only these patterns trigger the dead-reference warning — generic
@@ -71,7 +58,7 @@ const SKILL_REF_PATTERNS = [
   /`([a-z][a-z0-9-]+[a-z0-9])` skill\b/g,
   /`([a-z][a-z0-9-]+[a-z0-9])` persona\b/g,
   /\bsee `([a-z][a-z0-9-]+[a-z0-9])`/g,
-  /──→ ([a-z][a-z0-9-]+[a-z0-9])\b/g,          // ASCII diagram arrows
+  /──→ ([a-z][a-z0-9-]+[a-z0-9])\b/g,
   /→ `([a-z][a-z0-9-]+[a-z0-9])`/g,
 ];
 
@@ -172,37 +159,31 @@ function lintSkillContent(dirName, content, knownSkills) {
     }
   }
 
-  // ── Exemption guard ──────────────────────────────────────────────────────
-  // Exemptions are validator-owned (SECTION_EXEMPT_SKILLS above).
-  // If a skill's frontmatter tries to declare its own exemption, fail loud —
-  // that's a sign someone is trying to bypass the validator.
-  if (fm.type === 'meta' || fm.exempt === 'sections') {
-    if (!SECTION_EXEMPT_SKILLS[dirName]) {
-      errors.push(
-        `Frontmatter declares 'type: meta' or 'exempt: sections' but '${dirName}' is not in ` +
-        `the validator's SECTION_EXEMPT_SKILLS allowlist. ` +
-        `Add an entry to scripts/lib/skill-lint.js with a documented reason.`
-      );
-    }
+  // ── Komorebi structure ───────────────────────────────────────────────────
+  // Every runtime skill must hand results back to the global workflow. Meta
+  // skills may use a Minimum Exit Check instead, because their output is a
+  // routing or interaction decision rather than a normal task handoff.
+  const hasHandoff = WORKFLOW_HANDOFF.test(content) || MINIMUM_EXIT_CHECK.test(content);
+  if (!hasHandoff) {
+    errors.push("Missing workflow exit contract: add '## Workflow Handoff' or '## Minimum Exit Check'");
   }
 
-  // ── Required sections ────────────────────────────────────────────────────
-  exempt = dirName in SECTION_EXEMPT_SKILLS;
+  // Unbalanced fences often indicate a truncated or malformed skill after a
+  // manual compression. Count opening/closing fences conservatively; a fenced
+  // block always contributes two marker lines.
+  const fenceCount = (content.match(/^```/gm) || []).length;
+  if (fenceCount % 2 !== 0) {
+    errors.push(`Unbalanced Markdown code fences (${fenceCount} fence markers)`);
+  }
 
-  if (!exempt) {
-    // Strip fenced code blocks so headings inside examples/templates don't
-    // satisfy the check, and match headings at the start of a line so
-    // `### Verification` inside a block doesn't satisfy `## Verification`.
-    const proseContent = stripFencedCodeBlocks(content);
-    for (const aliases of REQUIRED_SECTIONS) {
-      const found = aliases.some(heading => {
-        const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return new RegExp(`^${escaped}\\s*$`, 'm').test(proseContent);
-      });
-      if (!found) {
-        errors.push(`Missing required section: ${aliases[0]}`);
-      }
-    }
+  if (/�|��/.test(content)) {
+    errors.push('Replacement character found; repair the corrupted text before publishing');
+  }
+
+  // Root references are deliberately user-directed. A skill may mention a
+  // reference, but it must not turn that mention into an automatic load.
+  if (/references\/[^\s)`]+/.test(content) && !/user|explicit|when requested|on request/i.test(content)) {
+    warnings.push('Root reference mentioned without stating that the user must request it explicitly');
   }
 
   // ── Cross-skill references ───────────────────────────────────────────────
@@ -213,7 +194,7 @@ function lintSkillContent(dirName, content, knownSkills) {
     }
   }
 
-  return { errors, warnings, exempt };
+  return { errors, warnings, exempt: false };
 }
 
 /**
@@ -238,10 +219,9 @@ function lintSkill(dirName, skillsDir, knownSkills) {
   return lintSkillContent(dirName, content, knownSkills);
 }
 
-// Export only the linting functions. The policy collections (REQUIRED_SECTIONS,
-// SECTION_EXEMPT_SKILLS, SKILL_REF_PATTERNS, and the regexes) stay private so a
-// test or future consumer cannot mutate shared state and change lint results for
-// the rest of the process. Exercise the rules through these functions.
+// Export the pure parsing, reference, and linting functions for the CLI and
+// unit tests. The policy belongs to this Komorebi-specific linter, not to the
+// upstream standalone-skill section template.
 module.exports = {
   parseFrontmatter,
   extractSkillReferences,

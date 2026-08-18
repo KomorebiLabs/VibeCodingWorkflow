@@ -1,0 +1,43 @@
+{
+  "skill_name": "github-research",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "I have a new idea for an AI quantitative trading platform; research similar GitHub projects before we code",
+        "top_k": 3
+      },
+      {
+        "prompt": "Check whether open-source projects already solve this product problem and compare architecture, dependencies, license, and activity",
+        "top_k": 3
+      },
+      {
+        "prompt": "Do not write code yet; survey reusable GitHub foundations and recommend an MVP direction",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Verify the official Next.js API documentation before implementing this route",
+        "owner": "source-driven-development"
+      },
+      {
+        "prompt": "Break the approved specification into ordered implementation tasks",
+        "owner": "planning-and-task-breakdown"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "I want to build an AI quantitative trading application. Research similar GitHub projects first and tell me what to reuse, avoid, and include in the MVP. Do not create files or code.",
+      "expected_output": "A source-linked landscape brief with candidate comparison, facts versus inference, coarse recommendation, MVP, development order, and a user confirmation checkpoint",
+      "expectations": [
+        "The response does not create implementation files or output implementation code",
+        "Candidates are compared by problem, architecture, dependencies, activity, license, reusable choices, and avoidable choices",
+        "Facts are separated from inference and repository evidence dates or URLs are included",
+        "The response ends by waiting for user confirmation before storm-typing or implementation"
+      ]
+    }
+  ]
+}
